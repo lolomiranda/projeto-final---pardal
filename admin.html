@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#21151b">
+  <title>Painel administrativo | Cine Rosa</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="cine-data.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="brand" href="index.html" aria-label="Cine Rosa, início">
+      <span class="brand-mark" aria-hidden="true">cr</span>
+      <span>CINE <strong>ROSA</strong></span>
+    </a>
+    <nav class="admin-nav" aria-label="Navegação administrativa">
+      <a href="#painel">Visão geral</a>
+      <a href="#filmes">Filmes</a>
+      <a href="#estoque">Bomboniere</a>
+      <a href="#caixa">Caixa</a>
+    </nav>
+    <a class="site-link" href="index.html">Ver site <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="admin-main">
+    <section class="page-intro" id="painel" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">ADMINISTRAÇÃO DO CINEMA</p>
+        <h1 id="page-title">Visão geral</h1>
+        <p class="intro-copy">Gerencie a programação, acompanhe a bomboniere e confira o resumo do caixa.</p>
+      </div>
+      <span class="demo-badge"><span aria-hidden="true"></span> Painel demonstrativo</span>
+    </section>
+    <p class="prototype-note">Protótipo local: alterações de filmes e estoque ficam salvas somente neste navegador. Não há autenticação nem banco de dados compartilhado.</p>
+
+    <p class="page-message" id="admin-message" role="status" aria-live="polite" hidden></p>
+
+    <section class="overview-grid" aria-label="Resumo do painel">
+      <article class="overview-card">
+        <span class="overview-icon icon-pink" aria-hidden="true">▣</span>
+        <div><p>Filmes em cartaz</p><strong id="active-movie-count">—</strong></div>
+        <a href="#filmes" aria-label="Gerenciar filmes">↗</a>
+      </article>
+      <article class="overview-card">
+        <span class="overview-icon icon-gold" aria-hidden="true">▤</span>
+        <div><p>Itens com estoque baixo</p><strong id="low-stock-count">—</strong></div>
+        <a href="#estoque" aria-label="Ver estoque">↗</a>
+      </article>
+      <article class="overview-card">
+        <span class="overview-icon icon-dark" aria-hidden="true">▰</span>
+        <div><p>Caixa de ingressos</p><strong id="ticket-revenue-summary">—</strong></div>
+        <a href="#caixa" aria-label="Ver caixa de ingressos">↗</a>
+      </article>
+      <article class="overview-card">
+        <span class="overview-icon icon-green" aria-hidden="true">▱</span>
+        <div><p>Caixa da bomboniere</p><strong id="concession-revenue-summary">—</strong></div>
+        <a href="#caixa" aria-label="Ver caixa da bomboniere">↗</a>
+      </article>
+    </section>
+
+    <section class="admin-section" id="filmes" aria-labelledby="movies-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PROGRAMAÇÃO</p>
+          <h2 id="movies-heading">Gerenciar filmes</h2>
+        </div>
+        <span class="section-count" id="movie-total">0 cadastrados</span>
+      </div>
+
+      <div class="management-grid">
+        <form class="panel add-movie-form" id="add-movie-form">
+          <div class="panel-heading">
+            <h3>Adicionar filme</h3>
+            <p>Preencha os dados para colocar um filme em cartaz.</p>
+          </div>
+          <label class="form-field" for="movie-title">
+            Título
+            <input id="movie-title" name="title" type="text" maxlength="70" required>
+          </label>
+          <div class="form-row">
+            <label class="form-field" for="movie-genre">
+              Gênero
+              <input id="movie-genre" name="genre" type="text" maxlength="30" placeholder="Ex.: Aventura" required>
+            </label>
+            <label class="form-field" for="movie-duration">
+              Duração (min)
+              <input id="movie-duration" name="duration" type="number" min="1" max="500" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="form-field" for="movie-audio">
+              Versão
+              <select id="movie-audio" name="audio">
+                <option>Dublado</option>
+                <option>Legendado</option>
+                <option>Nacional</option>
+              </select>
+            </label>
+            <label class="form-field" for="movie-rating">
+              Classificação
+              <select id="movie-rating" name="rating">
+                <option>L</option>
+                <option>10</option>
+                <option>12</option>
+                <option>14</option>
+                <option>16</option>
+                <option>18</option>
+              </select>
+            </label>
+          </div>
+          <label class="form-field" for="movie-times">
+            Horários de hoje
+            <input id="movie-times" name="times" type="text" placeholder="14:30, 17:00, 20:15" required>
+            <small>Separe os horários por vírgula, no formato HH:MM.</small>
+          </label>
+          <label class="form-field" for="movie-description">
+            Sinopse
+            <textarea id="movie-description" name="description" rows="3" maxlength="240" required></textarea>
+          </label>
+          <button class="primary-button" type="submit">Adicionar à programação</button>
+        </form>
+
+        <div class="panel movie-list-panel">
+          <div class="panel-heading">
+            <h3>Programação cadastrada</h3>
+            <p>Retire um título do catálogo ou coloque-o novamente em cartaz.</p>
+          </div>
+          <ul class="managed-movies" id="managed-movies"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section" id="estoque" aria-labelledby="inventory-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BOMBONIERE</p>
+          <h2 id="inventory-heading">Estoque disponível</h2>
+        </div>
+        <span class="section-count" id="inventory-total">0 itens</span>
+      </div>
+      <div class="panel inventory-panel">
+        <div class="inventory-header" aria-hidden="true">
+          <span>Produto</span><span>Categoria</span><span>Disponível</span><span>Reposição</span>
+        </div>
+        <ul class="inventory-list" id="inventory-list"></ul>
+      </div>
+      <p class="section-footnote">Ajuste o saldo com os botões + e − após conferir a contagem física.</p>
+    </section>
+
+    <section class="admin-section" id="caixa" aria-labelledby="cash-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RESUMO FINANCEIRO</p>
+          <h2 id="cash-heading">Caixa do cinema</h2>
+        </div>
+        <span class="section-count">Valores de exemplo</span>
+      </div>
+      <div class="cash-grid">
+        <article class="cash-card ticket-cash">
+          <div class="cash-card-heading">
+            <span class="overview-icon icon-dark" aria-hidden="true">▰</span>
+            <div><p>Bilheteria</p><small>Ingressos vendidos</small></div>
+          </div>
+          <strong class="cash-amount" id="ticket-revenue">—</strong>
+          <p class="cash-detail"><span id="tickets-sold">—</span> ingressos no período demonstrativo</p>
+        </article>
+        <article class="cash-card concession-cash">
+          <div class="cash-card-heading">
+            <span class="overview-icon icon-green" aria-hidden="true">▱</span>
+            <div><p>Bomboniere</p><small>Vendas registradas</small></div>
+          </div>
+          <strong class="cash-amount" id="concession-revenue">—</strong>
+          <p class="cash-detail"><span id="concession-orders">—</span> pedidos no período demonstrativo</p>
+        </article>
+        <article class="cash-total-card">
+          <div><p>Arrecadação total demonstrativa</p><small>Bilheteria + bomboniere</small></div>
+          <strong id="total-revenue">—</strong>
+        </article>
+      </div>
+      <p class="section-footnote">Os valores exibidos são fictícios. Para consultar o caixa real, é necessário integrar vendas e pagamentos ao sistema.</p>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    <span>CINE <strong>ROSA</strong> · Painel administrativo demonstrativo</span>
+    <a href="index.html">Voltar ao catálogo</a>
+  </footer>
+</body>
+</html>

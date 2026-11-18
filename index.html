@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#21151b">
+  <meta name="description" content="Confira os filmes em cartaz no Cine Rosa e escolha sua próxima sessão.">
+  <title>Cine Rosa | Filmes em cartaz</title>
+  <link rel="stylesheet" href="cinema.css">
+  <script src="cine-data.js" defer></script>
+  <script src="cinema.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Cine Rosa, início">
+      <span class="brand-mark" aria-hidden="true">cr</span>
+      <span>CINE <strong>ROSA</strong></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="#filmes">Em cartaz</a>
+      <a href="#sobre">O cinema</a>
+    </nav>
+    <a class="login-link" href="login.html">Entrar</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A MAGIA ACONTECE AQUI</p>
+        <h1>Uma boa história<br>merece <span>tela grande.</span></h1>
+        <p>Escolha seu filme, encontre um horário e venha viver o cinema com a gente.</p>
+        <a class="primary-link" href="#filmes">Ver filmes em cartaz <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="screen-glow"></div>
+        <div class="ticket-art">
+          <span>HOJE É DIA DE</span>
+          <strong>CINEMA</strong>
+          <span class="ticket-star">✳</span>
+        </div>
+        <span class="hero-orbit"></span>
+      </div>
+      <div class="hero-caption"><span class="live-dot"></span> Sua próxima sessão começa aqui</div>
+    </section>
+
+    <section class="movies-section" id="filmes" aria-labelledby="movies-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ESCOLHA A SUA PRÓXIMA HISTÓRIA</p>
+          <h2 id="movies-title">Em cartaz <span>agora</span></h2>
+        </div>
+        <p class="section-note">Selecione um horário para começar<br> sua reserva de ingressos.</p>
+      </div>
+
+      <div class="movie-grid" id="movie-grid" aria-live="polite"></div>
+      <p class="price-note">Ingressos a partir de <strong>R$ 32,00</strong> · consulte condições na bilheteria.</p>
+    </section>
+
+    <section class="about-section" id="sobre" aria-labelledby="about-title">
+      <p class="eyebrow">O SEU PONTO DE ENCONTRO</p>
+      <h2 id="about-title">Histórias melhores<br>quando vividas <span>juntos.</span></h2>
+      <p>Prepare a pipoca, chame quem você gosta e aproveite sua próxima sessão no Cine Rosa.</p>
+      <a href="#filmes" class="about-link">Escolher meu filme <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">cr</span>
+      <span>CINE <strong>ROSA</strong></span>
+    </a>
+    <p>Uma história nova espera por você.</p>
+    <small>&copy; 2026 Cine Rosa · Filmes, horários e preços ilustrativos. Compra sem cobrança real.</small>
+  </footer>
+
+  <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+    <div class="dialog-header">
+      <div>
+        <p class="eyebrow">SUA PRÓXIMA SESSÃO</p>
+        <h2 id="checkout-title">Reservar ingressos</h2>
+      </div>
+      <button class="close-dialog" type="button" aria-label="Fechar" data-close-dialog>&times;</button>
+    </div>
+    <p class="selected-session" id="selected-session"></p>
+    <form id="checkout-form">
+      <label class="checkout-field" for="buyer-name">
+        Nome completo
+        <input id="buyer-name" name="name" type="text" autocomplete="name" required>
+      </label>
+      <label class="checkout-field" for="buyer-email">
+        E-mail para confirmação
+        <input id="buyer-email" name="email" type="email" autocomplete="email" required>
+      </label>
+      <label class="checkout-field" for="ticket-quantity">
+        Quantidade de ingressos
+        <select id="ticket-quantity" name="quantity">
+          <option value="1">1 ingresso</option>
+          <option value="2">2 ingressos</option>
+          <option value="3">3 ingressos</option>
+          <option value="4">4 ingressos</option>
+          <option value="5">5 ingressos</option>
+          <option value="6">6 ingressos</option>
+          <option value="7">7 ingressos</option>
+          <option value="8">8 ingressos</option>
+        </select>
+      </label>
+      <p class="order-total">Total demonstrativo <strong id="order-total">R$ 32,00</strong></p>
+      <p class="demo-notice">Esta é uma prévia: nenhum pagamento ou ingresso real será gerado.</p>
+      <button class="checkout-button" type="submit">Continuar reserva</button>
+    </form>
+    <section class="order-confirmation" id="order-confirmation" role="status" aria-live="polite" hidden>
+      <span class="confirmation-icon" aria-hidden="true">✓</span>
+      <h3>Pré-reserva pronta!</h3>
+      <p id="confirmation-details"></p>
+      <p class="demo-notice">Demonstração concluída. A compra real precisa de integração com pagamentos.</p>
+      <button class="checkout-button" type="button" data-close-dialog>Voltar aos filmes</button>
+    </section>
+  </dialog>
+</body>
+</html>

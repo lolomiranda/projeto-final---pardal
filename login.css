@@ -1,0 +1,374 @@
+:root {
+  color-scheme: light;
+  --ink: #21151b;
+  --muted: #82747b;
+  --pink: #d84f89;
+  --pink-dark: #b93670;
+  --pink-light: #f8d7e5;
+  --line: #e9e1e5;
+  --white: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #f7f4f5;
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+.login-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.1fr);
+  width: min(1120px, calc(100% - 48px));
+  min-height: 680px;
+  margin: max(32px, 6vh) auto;
+  overflow: hidden;
+  background: var(--white);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgb(52 27 40 / 12%);
+}
+
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  background:
+    radial-gradient(ellipse at 82% 78%, rgb(216 79 137 / 18%) 0 20%, transparent 20.5%),
+    radial-gradient(ellipse at 80% 80%, transparent 0 32%, rgb(216 79 137 / 12%) 32.5% 33%, transparent 33.5%),
+    linear-gradient(145deg, #fbeaf1, var(--pink-light));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-style: italic;
+}
+
+.welcome-copy {
+  max-width: 390px;
+  margin: 20px 0 35px;
+}
+
+.eyebrow {
+  margin: 0 0 15px;
+  color: var(--pink-dark);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.welcome-copy h1 {
+  margin: 0;
+  font-size: clamp(42px, 5vw, 58px);
+  letter-spacing: -2.7px;
+  line-height: 1.08;
+}
+
+.welcome-copy h1 span {
+  color: var(--pink);
+}
+
+.welcome-copy > p:last-child {
+  max-width: 300px;
+  margin: 19px 0 0;
+  color: #6d5963;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.access-levels {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 0 24px;
+}
+
+.access-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.access-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+
+.access-heading p {
+  margin: 0;
+  color: #796670;
+  font-size: 10px;
+}
+
+.access-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.access-list li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 7px 10px;
+  border: 1px solid rgb(185 54 112 / 12%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 54%);
+}
+
+.access-badge {
+  display: grid;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.access-badge-admin {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.access-badge-director {
+  background: #e9a1bf;
+  color: #4a1b30;
+}
+
+.access-badge-user {
+  background: #fff;
+  color: var(--pink-dark);
+}
+
+.access-list li > span:last-child {
+  display: grid;
+  gap: 3px;
+}
+
+.access-list strong {
+  font-size: 11px;
+}
+
+.access-list small {
+  color: #796670;
+  font-size: 10px;
+}
+
+.panel-note {
+  margin: 0;
+  color: #6d5963;
+  font-size: 12px;
+}
+
+.form-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px clamp(36px, 7vw, 96px);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 390px;
+  margin: auto;
+}
+
+.login-card h2 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.form-intro {
+  margin: 9px 0 32px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+.field label,
+.field-heading label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.field-heading label {
+  margin-bottom: 9px;
+}
+
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: #a99da3;
+}
+
+.field input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgb(216 79 137 / 14%);
+}
+
+.text-link {
+  color: var(--pink-dark);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 2px 0 24px;
+  color: #5f5259;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.remember-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--pink-dark);
+}
+
+button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  background: var(--pink-dark);
+}
+
+button:focus-visible,
+a:focus-visible,
+.remember-option input:focus-visible {
+  outline: 3px solid rgb(216 79 137 / 45%);
+  outline-offset: 3px;
+}
+
+.signup-prompt {
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.copyright {
+  margin: 28px 0 0;
+  color: #a99da3;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .login-layout {
+    grid-template-columns: 1fr;
+    width: min(500px, calc(100% - 28px));
+    min-height: auto;
+    margin: 14px auto;
+    border-radius: 18px;
+  }
+
+  .welcome-panel {
+    min-height: 260px;
+    padding: 28px;
+  }
+
+  .welcome-copy {
+    margin: 35px 0 0;
+  }
+
+  .welcome-copy h1 {
+    font-size: 38px;
+  }
+
+  .welcome-copy > p:last-child {
+    display: none;
+  }
+
+  .access-levels {
+    margin: 26px 0 0;
+  }
+
+  .panel-note {
+    display: none;
+  }
+
+  .form-panel {
+    padding: 38px 28px 24px;
+  }
+}
