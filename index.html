@@ -7,6 +7,7 @@
   <meta name="description" content="Confira os filmes em cartaz no Cine Rosa e escolha sua próxima sessão.">
   <title>Cine Rosa | Filmes em cartaz</title>
   <link rel="stylesheet" href="cinema.css">
+  <script src="auth.js" defer></script>
   <script src="cine-data.js" defer></script>
   <script src="cinema.js" defer></script>
 </head>
@@ -20,7 +21,11 @@
       <a href="#filmes">Em cartaz</a>
       <a href="#sobre">O cinema</a>
     </nav>
-    <a class="login-link" href="login.html">Entrar</a>
+    <div class="account-area">
+      <span class="account-name" id="account-name" hidden></span>
+      <a class="login-link" id="panel-link" href="admin.html" hidden>Painel</a>
+      <a class="login-link" id="login-link" href="login.html">Entrar</a>
+    </div>
   </header>
 
   <main>
@@ -52,8 +57,10 @@
         <p class="section-note">Selecione um horário para começar<br> sua reserva de ingressos.</p>
       </div>
 
+      <input class="movie-search" id="movie-search" type="search" placeholder="Buscar por título ou gênero" aria-label="Buscar filmes">
+
       <div class="movie-grid" id="movie-grid" aria-live="polite"></div>
-      <p class="price-note">Ingressos a partir de <strong>R$ 32,00</strong> · consulte condições na bilheteria.</p>
+      <p class="price-note">Ingressos a partir de <strong id="ticket-price">R$ 32,00</strong> · consulte condições na bilheteria.</p>
     </section>
 
     <section class="about-section" id="sobre" aria-labelledby="about-title">
@@ -70,7 +77,7 @@
       <span>CINE <strong>ROSA</strong></span>
     </a>
     <p>Uma história nova espera por você.</p>
-    <small>&copy; 2026 Cine Rosa · Filmes, horários e preços ilustrativos. Compra sem cobrança real.</small>
+    <small>&copy; 2026 Cine Rosa · Horários, preços e classificações ilustrativos. Compra sem cobrança real.</small>
   </footer>
 
   <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">

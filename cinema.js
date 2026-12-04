@@ -1,3 +1,4 @@
+const movieSearch = document.querySelector("#movie-search");
 const movieGrid = document.querySelector("#movie-grid");
 const dialog = document.querySelector("#checkout-dialog");
 const checkoutForm = document.querySelector("#checkout-form");
@@ -6,11 +7,28 @@ const quantitySelect = document.querySelector("#ticket-quantity");
 const totalElement = document.querySelector("#order-total");
 const selectedSession = document.querySelector("#selected-session");
 const confirmationDetails = document.querySelector("#confirmation-details");
-const ticketPrice = 32;
+const ticketPrice = CineRosaData.getTicketPrice();
 const currency = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL"
 });
+
+const user = CineRosaAuth.currentUser();
+document.querySelector("#ticket-price").textContent = currency.format(ticketPrice);
+
+if (user) {
+  const accountName = document.querySelector("#account-name");
+  accountName.textContent = `${user.name} · ${user.roleLabel}`;
+  accountName.hidden = false;
+  document.querySelector("#panel-link").hidden = !CineRosaAuth.can("painel");
+  const loginLink = document.querySelector("#login-link");
+  loginLink.textContent = "Sair";
+  loginLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    CineRosaAuth.logout();
+    location.reload();
+  });
+}
 
 function createElement(tagName, className, text) {
   const element = document.createElement(tagName);
@@ -31,7 +49,7 @@ function formatDuration(minutes) {
 
 function renderMovie(movie) {
   const article = createElement("article", "movie-card");
-  const posterThemes = ["poster-starlight", "poster-last-light", "poster-good-mess", "poster-custom"];
+  const posterThemes = ["poster-starlight", "poster-last-light", "poster-good-mess", "poster-custom", "poster-ocean", "poster-forest"];
   const posterStyle = posterThemes.includes(movie.posterStyle) ? movie.posterStyle : "poster-custom";
   const poster = createElement("div", `movie-poster ${posterStyle}`);
   poster.setAttribute("aria-hidden", "true");
@@ -41,6 +59,18 @@ function renderMovie(movie) {
     createElement("span", "poster-title", movie.posterTitle),
     createElement("span", "poster-foot", "CINE ROSA · FILME")
   );
+
+  if (movie.image) {
+    const image = createElement("img", "poster-image");
+    image.alt = "";
+    image.addEventListener("load", () => {
+      poster.classList.add("has-image");
+      image.classList.toggle("poster-wide", image.naturalWidth > image.naturalHeight);
+    });
+    image.addEventListener("error", () => image.remove());
+    image.src = movie.image;
+    poster.append(image);
+  }
 
   const info = createElement("div", "movie-info");
   const titleLine = createElement("div", "movie-title-line");
@@ -55,13 +85,14 @@ function renderMovie(movie) {
   );
 
   const showtimes = createElement("div", "showtimes");
-  showtimes.append(createElement("h4", "", "Sessões de hoje"));
+  showtimes.append(createElement("h4", "", movie.premiere ? `Pré-venda · estreia ${movie.premiere}` : "Sessões de hoje"));
   const timeList = createElement("div", "time-list");
   movie.times.forEach((time) => {
     const button = createElement("button", "session-button", time);
     button.type = "button";
     button.dataset.movie = movie.title;
     button.dataset.session = time;
+    button.dataset.day = movie.premiere || "Hoje";
     timeList.append(button);
   });
   showtimes.append(timeList);
@@ -72,10 +103,12 @@ function renderMovie(movie) {
 
 function renderMovies() {
   movieGrid.replaceChildren();
-  const activeMovies = CineRosaData.getMovies().filter((movie) => movie.active);
+  const search = movieSearch.value.trim().toLocaleLowerCase("pt-BR");
+  const activeMovies = CineRosaData.getMovies().filter((movie) => movie.active
+    && `${movie.title} ${movie.genre}`.toLocaleLowerCase("pt-BR").includes(search));
 
   if (activeMovies.length === 0) {
-    const emptyState = createElement("p", "empty-movies", "No momento, não há filmes em cartaz. Volte em breve para conferir a programação.");
+    const emptyState = createElement("p", "empty-movies", search ? "Nenhum filme encontrado para essa busca." : "No momento, não há filmes em cartaz. Volte em breve para conferir a programação.");
     emptyState.setAttribute("role", "status");
     movieGrid.append(emptyState);
     return;
@@ -102,16 +135,26 @@ try {
   movieGrid.replaceChildren(errorMessage);
 }
 
+movieSearch.addEventListener("input", renderMovies);
+
 movieGrid.addEventListener("click", (event) => {
   const button = event.target.closest(".session-button");
   if (!button || !movieGrid.contains(button)) {
     return;
   }
 
+  if (!CineRosaAuth.can("comprar")) {
+    location.href = "login.html";
+    return;
+  }
+
   checkoutForm.reset();
+  const current = CineRosaAuth.currentUser();
+  checkoutForm.elements.name.value = current.name;
+  checkoutForm.elements.email.value = current.email;
   checkoutForm.hidden = false;
   confirmation.hidden = true;
-  selectedSession.textContent = `${button.dataset.movie} · Hoje às ${button.dataset.session}`;
+  selectedSession.textContent = `${button.dataset.movie} · ${button.dataset.day} às ${button.dataset.session}`;
   updateTotal();
   dialog.showModal();
 });
@@ -127,6 +170,12 @@ checkoutForm.addEventListener("submit", (event) => {
   const formData = new FormData(checkoutForm);
   const quantity = Number(formData.get("quantity"));
   const total = currency.format(quantity * ticketPrice);
+  try {
+    CineRosaData.addSale({ quantity, total: quantity * ticketPrice });
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
   confirmationDetails.textContent = `${quantity} ${quantity === 1 ? "ingresso" : "ingressos"} para ${selectedSession.textContent}. Total demonstrativo: ${total}.`;
   checkoutForm.hidden = true;
   confirmation.hidden = false;

@@ -372,3 +372,17 @@ a:focus-visible,
     padding: 38px 28px 24px;
   }
 }
+
+.login-message {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid #f1c0c6;
+  border-radius: 9px;
+  background: #fff0f1;
+  color: #9f3544;
+  font-size: 13px;
+}
+
+.login-message[hidden] {
+  display: none;
+}

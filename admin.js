@@ -8,6 +8,7 @@ const currency = new Intl.NumberFormat("pt-BR", {
 });
 
 let movies = [];
+let editingId = null;
 let inventory = [];
 
 function showMessage(message, type) {
@@ -19,7 +20,7 @@ function showMessage(message, type) {
 function updateOverview() {
   const activeMovies = movies.filter((movie) => movie.active).length;
   const lowStock = inventory.filter((item) => item.quantity <= item.minimum).length;
-  const cash = CineRosaData.getDemoCash();
+  const cash = CineRosaData.getCash();
 
   document.querySelector("#active-movie-count").textContent = String(activeMovies);
   document.querySelector("#low-stock-count").textContent = String(lowStock);
@@ -57,6 +58,16 @@ function renderMovies() {
     const item = document.createElement("li");
     item.className = "managed-movie";
 
+    const thumb = document.createElement(movie.image ? "img" : "span");
+    thumb.className = "movie-thumb";
+    if (movie.image) {
+      thumb.src = movie.image;
+      thumb.alt = "";
+    } else {
+      thumb.textContent = movie.posterIcon;
+    }
+    item.append(thumb);
+
     const details = document.createElement("div");
     details.className = "managed-movie-details";
     addTextElement(details, "strong", "", movie.title);
@@ -71,6 +82,14 @@ function renderMovies() {
     button.type = "button";
     button.dataset.movieId = movie.id;
     button.dataset.action = movie.active ? "remove" : "restore";
+
+    [["edit", "Editar", ""], ["delete", "Excluir", "delete-button"]].forEach(([action, label, extra]) => {
+      const actionButton = addTextElement(controls, "button", `secondary-button ${extra}`, label);
+      actionButton.type = "button";
+      actionButton.dataset.movieId = movie.id;
+      actionButton.dataset.action = action;
+      actionButton.setAttribute("aria-label", `${label} ${movie.title}`);
+    });
 
     item.append(details, controls);
     moviesList.append(item);
@@ -140,12 +159,57 @@ function parseTimes(value) {
   return [...new Set(times)];
 }
 
-addMovieForm.addEventListener("submit", (event) => {
+function resetMovieForm() {
+  editingId = null;
+  addMovieForm.reset();
+  document.querySelector("#movie-form-title").textContent = "Adicionar filme";
+  document.querySelector("#movie-submit").textContent = "Adicionar à programação";
+  document.querySelector("#cancel-edit").hidden = true;
+  document.querySelector("#remove-image-field").hidden = true;
+}
+
+function startEdit(movie) {
+  resetMovieForm();
+  editingId = movie.id;
+  const fields = addMovieForm.elements;
+  ["title", "genre", "duration", "audio", "rating", "description"].forEach((name) => {
+    fields[name].value = movie[name];
+  });
+  fields.times.value = movie.times.join(", ");
+  fields.poster.value = movie.posterStyle;
+  document.querySelector("#movie-form-title").textContent = "Editar filme";
+  document.querySelector("#movie-submit").textContent = "Salvar alterações";
+  document.querySelector("#cancel-edit").hidden = false;
+  document.querySelector("#remove-image-field").hidden = !movie.image;
+  addMovieForm.scrollIntoView({ block: "start" });
+  fields.title.focus({ preventScroll: true });
+}
+
+document.querySelector("#cancel-edit").addEventListener("click", resetMovieForm);
+
+// Reduz a imagem antes de salvar, porque o espaço do navegador é limitado.
+async function readImage(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch (error) {
+    throw new Error("Não foi possível ler o arquivo. Escolha uma imagem JPG, PNG ou WEBP.");
+  }
+  const scale = Math.min(1, 600 / bitmap.width, 900 / bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+addMovieForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const formData = new FormData(addMovieForm);
   const title = String(formData.get("title")).trim();
-  const duplicate = movies.some((movie) => movie.title.toLocaleLowerCase("pt-BR") === title.toLocaleLowerCase("pt-BR"));
+  const duplicate = movies.some((movie) => movie.id !== editingId && movie.title.toLocaleLowerCase("pt-BR") === title.toLocaleLowerCase("pt-BR"));
   if (duplicate) {
     showMessage("Já existe um cadastro com esse título. Recoloque o filme pela lista se ele estiver fora de cartaz.", "message-error");
     return;
@@ -159,8 +223,27 @@ addMovieForm.addEventListener("submit", (event) => {
     return;
   }
 
+  const original = movies.find((item) => item.id === editingId);
+  let image = original && !formData.has("removeImage") ? original.image : undefined;
+  const imageFile = formData.get("imageFile");
+  const imageUrl = String(formData.get("imageUrl")).trim();
+  if (imageFile && imageFile.size > 0) {
+    try {
+      image = await readImage(imageFile);
+    } catch (error) {
+      showMessage(error.message, "message-error");
+      return;
+    }
+  } else if (imageUrl) {
+    if (!/^https?:\/\//i.test(imageUrl)) {
+      showMessage("O endereço da imagem precisa começar com http:// ou https://.", "message-error");
+      return;
+    }
+    image = imageUrl;
+  }
+  const posterStyle = String(formData.get("poster"));
   const movie = {
-    id: createMovieId(),
+    id: original ? original.id : createMovieId(),
     title,
     posterTitle: title.toLocaleUpperCase("pt-BR"),
     genre: String(formData.get("genre")).trim(),
@@ -169,12 +252,16 @@ addMovieForm.addEventListener("submit", (event) => {
     description: String(formData.get("description")).trim(),
     rating: String(formData.get("rating")),
     times,
-    posterStyle: "poster-custom",
-    posterIcon: "✦",
-    active: true
+    posterStyle,
+    posterIcon: original ? original.posterIcon : "✦",
+    active: original ? original.active : true,
+    image,
+    premiere: original ? original.premiere : undefined
   };
 
-  const updatedMovies = [...movies, movie];
+  const updatedMovies = original
+    ? movies.map((item) => item.id === original.id ? movie : item)
+    : [...movies, movie];
   try {
     CineRosaData.saveMovies(updatedMovies);
   } catch (error) {
@@ -185,8 +272,8 @@ addMovieForm.addEventListener("submit", (event) => {
   movies = updatedMovies;
   renderMovies();
   updateOverview();
-  addMovieForm.reset();
-  showMessage(`${title} foi adicionado à programação.`, "message-success");
+  resetMovieForm();
+  showMessage(original ? `${title} foi atualizado.` : `${title} foi adicionado à programação.`, "message-success");
 });
 
 moviesList.addEventListener("click", (event) => {
@@ -201,7 +288,17 @@ moviesList.addEventListener("click", (event) => {
     return;
   }
 
-  const updatedMovies = movies.map((item) => item.id === movie.id
+  if (button.dataset.action === "edit") {
+    startEdit(movie);
+    return;
+  }
+
+  const deleting = button.dataset.action === "delete";
+  if (deleting && !confirm(`Excluir "${movie.title}" definitivamente?`)) {
+    return;
+  }
+
+  const updatedMovies = deleting ? movies.filter((item) => item.id !== movie.id) : movies.map((item) => item.id === movie.id
     ? { ...item, active: button.dataset.action === "restore" }
     : item);
   try {
@@ -212,8 +309,15 @@ moviesList.addEventListener("click", (event) => {
   }
 
   movies = updatedMovies;
+  if (deleting && editingId === movie.id) {
+    resetMovieForm();
+  }
   renderMovies();
   updateOverview();
+  if (deleting) {
+    showMessage(`${movie.title} foi excluído.`, "message-success");
+    return;
+  }
   showMessage(button.dataset.action === "remove"
     ? `${movie.title} foi retirado do catálogo público.`
     : `${movie.title} voltou ao catálogo público.`, "message-success");
@@ -253,6 +357,58 @@ inventoryList.addEventListener("click", (event) => {
   showMessage(`Estoque de ${item.name} atualizado para ${nextQuantity} unidade(s).`, "message-success");
 });
 
+const sessionUser = CineRosaAuth.currentUser();
+if (sessionUser) {
+  document.querySelector("#session-info").textContent = `Conectado como ${sessionUser.name} (${sessionUser.roleLabel}).`;
+}
+
+document.querySelector("#logout-button").addEventListener("click", () => {
+  CineRosaAuth.logout();
+  location.href = "login.html";
+});
+
+document.querySelectorAll("[data-permission]").forEach((element) => {
+  if (!CineRosaAuth.can(element.dataset.permission)) {
+    element.remove();
+  }
+});
+
+const userList = document.querySelector("#user-list");
+if (userList) {
+  CineRosaAuth.listUsers().forEach((account) => {
+    const item = document.createElement("li");
+    item.className = "managed-movie";
+    const details = document.createElement("div");
+    details.className = "managed-movie-details";
+    addTextElement(details, "strong", "", account.name);
+    addTextElement(details, "span", "", account.email);
+    item.append(details);
+    addTextElement(item, "span", "status-pill status-active", account.roleLabel);
+    userList.append(item);
+  });
+}
+
+const settingsForm = document.querySelector("#settings-form");
+if (settingsForm) {
+  settingsForm.elements.price.value = CineRosaData.getTicketPrice();
+  settingsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      CineRosaData.saveTicketPrice(Number(settingsForm.elements.price.value));
+    } catch (error) {
+      showMessage(error.message, "message-error");
+      return;
+    }
+    showMessage("Preço do ingresso atualizado.", "message-success");
+  });
+  document.querySelector("#reset-button").addEventListener("click", () => {
+    if (confirm("Apagar as alterações e restaurar os dados de exemplo?")) {
+      CineRosaData.reset();
+      location.reload();
+    }
+  });
+}
+
 try {
   movies = CineRosaData.getMovies();
   inventory = CineRosaData.getInventory();
@@ -262,3 +418,29 @@ try {
 } catch (error) {
   showMessage(`Não foi possível carregar o painel: ${error.message}`, "message-error");
 }
+
+// Cada aba do menu abre sua própria tela.
+function showScreen() {
+  const screens = [...document.querySelectorAll("[data-screen]")];
+  const requested = location.hash.slice(1);
+  const current = screens.some((element) => element.dataset.screen === requested) ? requested : "painel";
+
+  screens.forEach((element) => {
+    element.hidden = element.dataset.screen !== current;
+  });
+  document.querySelectorAll(".admin-nav a").forEach((link) => {
+    if (link.hash === `#${current}`) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+window.addEventListener("hashchange", () => {
+  adminMessage.hidden = true;
+  showScreen();
+});
+window.addEventListener("load", () => window.scrollTo({ top: 0, behavior: "instant" }));
+showScreen();

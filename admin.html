@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#21151b">
   <title>Painel administrativo | Cine Rosa</title>
   <link rel="stylesheet" href="admin.css">
+  <script src="auth.js"></script>
+  <script>if (!CineRosaAuth.can("painel")) location.replace("login.html");</script>
   <script src="cine-data.js" defer></script>
   <script src="admin.js" defer></script>
 </head>
@@ -20,12 +22,15 @@
       <a href="#filmes">Filmes</a>
       <a href="#estoque">Bomboniere</a>
       <a href="#caixa">Caixa</a>
+      <a href="#usuarios" data-permission="usuarios">Usuários</a>
+      <a href="#configuracoes" data-permission="configuracoes">Configurações</a>
     </nav>
     <a class="site-link" href="index.html">Ver site <span aria-hidden="true">↗</span></a>
+    <button class="site-link logout-button" type="button" id="logout-button">Sair</button>
   </header>
 
   <main class="admin-main">
-    <section class="page-intro" id="painel" aria-labelledby="page-title">
+    <section class="page-intro" id="painel" aria-labelledby="page-title" data-screen="painel">
       <div>
         <p class="eyebrow">ADMINISTRAÇÃO DO CINEMA</p>
         <h1 id="page-title">Visão geral</h1>
@@ -33,11 +38,12 @@
       </div>
       <span class="demo-badge"><span aria-hidden="true"></span> Painel demonstrativo</span>
     </section>
-    <p class="prototype-note">Protótipo local: alterações de filmes e estoque ficam salvas somente neste navegador. Não há autenticação nem banco de dados compartilhado.</p>
+    <p class="prototype-note" id="session-info"></p>
+    <p class="prototype-note">Protótipo local: alterações de filmes e estoque ficam salvas somente neste navegador. O login é demonstrativo e não há banco de dados compartilhado.</p>
 
     <p class="page-message" id="admin-message" role="status" aria-live="polite" hidden></p>
 
-    <section class="overview-grid" aria-label="Resumo do painel">
+    <section class="overview-grid" data-screen="painel" aria-label="Resumo do painel">
       <article class="overview-card">
         <span class="overview-icon icon-pink" aria-hidden="true">▣</span>
         <div><p>Filmes em cartaz</p><strong id="active-movie-count">—</strong></div>
@@ -60,7 +66,7 @@
       </article>
     </section>
 
-    <section class="admin-section" id="filmes" aria-labelledby="movies-heading">
+    <section class="admin-section" id="filmes" data-screen="filmes" aria-labelledby="movies-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow">PROGRAMAÇÃO</p>
@@ -72,7 +78,7 @@
       <div class="management-grid">
         <form class="panel add-movie-form" id="add-movie-form">
           <div class="panel-heading">
-            <h3>Adicionar filme</h3>
+            <h3 id="movie-form-title">Adicionar filme</h3>
             <p>Preencha os dados para colocar um filme em cartaz.</p>
           </div>
           <label class="form-field" for="movie-title">
@@ -102,6 +108,7 @@
               Classificação
               <select id="movie-rating" name="rating">
                 <option>L</option>
+                <option>6</option>
                 <option>10</option>
                 <option>12</option>
                 <option>14</option>
@@ -119,20 +126,44 @@
             Sinopse
             <textarea id="movie-description" name="description" rows="3" maxlength="240" required></textarea>
           </label>
-          <button class="primary-button" type="submit">Adicionar à programação</button>
+          <label class="form-field" for="movie-poster">
+            Cor do pôster
+            <select id="movie-poster" name="poster">
+              <option value="poster-custom">Rosa</option>
+              <option value="poster-starlight">Noite estrelada</option>
+              <option value="poster-last-light">Pôr do sol</option>
+              <option value="poster-good-mess">Festa</option>
+              <option value="poster-ocean">Oceano</option>
+              <option value="poster-forest">Floresta</option>
+            </select>
+          </label>
+          <label class="form-field" for="movie-image-file">
+            Imagem do pôster (arquivo)
+            <input id="movie-image-file" name="imageFile" type="file" accept="image/*">
+          </label>
+          <label class="form-field" for="movie-image-url">
+            ou endereço da imagem
+            <input id="movie-image-url" name="imageUrl" type="url" placeholder="https://...">
+            <small>Opcional. Sem imagem, o pôster usa a cor escolhida.</small>
+          </label>
+          <label class="check-field" id="remove-image-field" hidden>
+            <input name="removeImage" type="checkbox"> Remover a imagem atual
+          </label>
+          <button class="primary-button" type="submit" id="movie-submit">Adicionar à programação</button>
+          <button class="secondary-button cancel-button" type="button" id="cancel-edit" hidden>Cancelar edição</button>
         </form>
 
         <div class="panel movie-list-panel">
           <div class="panel-heading">
             <h3>Programação cadastrada</h3>
-            <p>Retire um título do catálogo ou coloque-o novamente em cartaz.</p>
+            <p>Edite, tire de cartaz, recoloque ou exclua um filme.</p>
           </div>
           <ul class="managed-movies" id="managed-movies"></ul>
         </div>
       </div>
     </section>
 
-    <section class="admin-section" id="estoque" aria-labelledby="inventory-heading">
+    <section class="admin-section" id="estoque" data-screen="estoque" aria-labelledby="inventory-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow">BOMBONIERE</p>
@@ -149,13 +180,13 @@
       <p class="section-footnote">Ajuste o saldo com os botões + e − após conferir a contagem física.</p>
     </section>
 
-    <section class="admin-section" id="caixa" aria-labelledby="cash-heading">
+    <section class="admin-section" id="caixa" data-screen="caixa" aria-labelledby="cash-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow">RESUMO FINANCEIRO</p>
           <h2 id="cash-heading">Caixa do cinema</h2>
         </div>
-        <span class="section-count">Valores de exemplo</span>
+        <span class="section-count">Exemplo + pré-reservas</span>
       </div>
       <div class="cash-grid">
         <article class="cash-card ticket-cash">
@@ -179,7 +210,36 @@
           <strong id="total-revenue">—</strong>
         </article>
       </div>
-      <p class="section-footnote">Os valores exibidos são fictícios. Para consultar o caixa real, é necessário integrar vendas e pagamentos ao sistema.</p>
+      <p class="section-footnote">Os valores são fictícios: base de exemplo somada às pré-reservas feitas neste navegador. Para consultar o caixa real, é necessário integrar vendas e pagamentos ao sistema.</p>
+    </section>
+
+    <section class="admin-section" id="usuarios" data-screen="usuarios" data-permission="usuarios" aria-labelledby="users-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACESSOS</p>
+          <h2 id="users-heading">Usuários do sistema</h2>
+        </div>
+      </div>
+      <div class="panel inventory-panel">
+        <ul class="managed-movies" id="user-list"></ul>
+      </div>
+    </section>
+
+    <section class="admin-section" id="configuracoes" data-screen="configuracoes" data-permission="configuracoes" aria-labelledby="settings-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SISTEMA</p>
+          <h2 id="settings-heading">Configurações</h2>
+        </div>
+      </div>
+      <form class="panel add-movie-form" id="settings-form">
+        <label class="form-field" for="settings-price">
+          Preço do ingresso (R$)
+          <input id="settings-price" name="price" type="number" min="1" max="500" step="0.01" required>
+        </label>
+        <button class="primary-button" type="submit">Salvar preço</button>
+        <button class="secondary-button reset-button" type="button" id="reset-button">Restaurar dados de exemplo</button>
+      </form>
     </section>
   </main>
 

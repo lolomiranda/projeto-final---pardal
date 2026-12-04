@@ -73,7 +73,7 @@ textarea {
   place-items: center;
   border-radius: 11px;
   background: var(--pink);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -1px;
 }
@@ -89,7 +89,7 @@ textarea {
 .admin-nav a,
 .site-link {
   color: #e9dfe4;
-  font-size: 12px;
+  font-size: 14px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -125,7 +125,7 @@ textarea {
 .eyebrow {
   margin: 0 0 9px;
   color: var(--pink-dark);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.7px;
 }
@@ -152,7 +152,7 @@ textarea {
   border-radius: 999px;
   background: var(--pink-soft);
   color: var(--pink-dark);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -167,7 +167,7 @@ textarea {
 .prototype-note {
   margin: -12px 0 24px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -176,7 +176,7 @@ textarea {
   padding: 12px 15px;
   border: 1px solid transparent;
   border-radius: 9px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .page-message[hidden] {
@@ -251,7 +251,7 @@ textarea {
 .overview-card p {
   margin: 0 0 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -295,7 +295,7 @@ textarea {
 
 .section-count {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .management-grid {
@@ -330,7 +330,7 @@ textarea {
 .panel-heading p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -338,7 +338,7 @@ textarea {
   display: grid;
   gap: 7px;
   margin-top: 14px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -353,7 +353,7 @@ textarea {
   outline: none;
   background: var(--white);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .form-field textarea {
@@ -370,7 +370,7 @@ textarea {
 
 .form-field small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -386,7 +386,7 @@ textarea {
   border: 0;
   border-radius: 7px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -432,14 +432,14 @@ textarea {
 
 .managed-movie-details strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .managed-movie-details span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .managed-movie-controls {
@@ -452,7 +452,7 @@ textarea {
 .status-pill {
   padding: 5px 8px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -473,7 +473,7 @@ textarea {
   border: 1px solid var(--line);
   background: var(--white);
   color: var(--ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .secondary-button:hover {
@@ -488,7 +488,7 @@ textarea {
 .empty-state {
   padding: 20px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -508,7 +508,7 @@ textarea {
 .inventory-header {
   min-height: 37px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.7px;
   text-transform: uppercase;
@@ -517,7 +517,7 @@ textarea {
 .inventory-row {
   min-height: 68px;
   border-top: 1px solid #f0eaed;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .inventory-name {
@@ -526,11 +526,11 @@ textarea {
 }
 
 .inventory-name strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .inventory-name small {
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .low-stock-label {
@@ -544,7 +544,7 @@ textarea {
 .inventory-category,
 .inventory-minimum {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .stock-control {
@@ -584,7 +584,7 @@ textarea {
 .section-footnote {
   margin: 11px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -609,13 +609,13 @@ textarea {
 
 .cash-card-heading p {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .cash-card-heading small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cash-amount {
@@ -628,7 +628,7 @@ textarea {
 .cash-detail {
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cash-detail span {
@@ -651,13 +651,13 @@ textarea {
 
 .cash-total-card p {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .cash-total-card small {
   color: #cbbdc5;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cash-total-card > strong {
@@ -673,7 +673,7 @@ textarea {
   padding: 16px max(5vw, calc((100vw - 1200px) / 2));
   background: var(--ink);
   color: #cbbdc5;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .admin-footer strong {
@@ -727,7 +727,7 @@ textarea {
 
   .admin-nav a,
   .site-link {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .site-link {
@@ -765,7 +765,7 @@ textarea {
   }
 
   .overview-card p {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .overview-card strong {
@@ -859,4 +859,126 @@ textarea {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.logout-button {
+  background: transparent;
+  cursor: pointer;
+}
+
+.reset-button {
+  width: 100%;
+  min-height: 39px;
+  margin-top: 10px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.admin-section {
+  margin-top: 0;
+}
+
+.admin-nav a[aria-current="page"] {
+  color: #f18bb6;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 8px;
+}
+
+/* Acabamento visual */
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 90% 0, #f9e1ec, transparent 45%), var(--paper);
+}
+
+.admin-main {
+  flex: 1;
+}
+
+.panel,
+.overview-card,
+.cash-card {
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgb(54 31 43 / 7%);
+}
+
+.overview-card {
+  min-height: 120px;
+  transition: transform 180ms ease;
+}
+
+.overview-card:hover {
+  transform: translateY(-4px);
+}
+
+.overview-card strong {
+  font-size: 22px;
+}
+
+.primary-button {
+  min-height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(120deg, var(--pink), var(--pink-dark));
+  font-size: 13px;
+}
+
+.primary-button:hover {
+  background: var(--ink);
+}
+
+.managed-movie {
+  flex-wrap: wrap;
+}
+
+.managed-movie-controls {
+  flex-wrap: wrap;
+}
+
+.delete-button {
+  border-color: #f1c0c6;
+  background: #fff0f1;
+  color: var(--red);
+}
+
+.cancel-button {
+  width: 100%;
+  min-height: 39px;
+  margin-top: 10px;
+}
+
+.add-movie-form {
+  scroll-margin-top: 92px;
+}
+
+.brand-mark {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.movie-thumb {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 64px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+  object-fit: cover;
+}
+
+.managed-movie-details {
+  flex: 1;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
 }
